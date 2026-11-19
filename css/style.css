@@ -1,0 +1,117 @@
+/* Campo base: notte, pino, fuoco. Look unico scuro per scelta. */
+:root {
+  --p: #0c1d19; --p2: #14302a; --ink: #f1ead6; --mu: #8fa89c;
+  --fire: #ff8a3d; --gr: #69b87a;
+  /* Testo sopra --fire e sopra --gr. Questi valori sono quelli del Reparto, le squadriglie li ridefiniscono (js/teams.js). */
+  --on: #0c1d19; --ong: #0c1d19;
+  --head: "Oswald", "Arial Narrow", sans-serif;
+  --body: "Karla", system-ui, sans-serif;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; }
+body {
+  background: var(--p); color: var(--ink); font: 16px/1.4 var(--body);
+  min-height: 100dvh; max-width: 520px; margin-inline: auto;
+  display: flex; flex-direction: column;
+  padding-inline: var(--gutter) max(16px, env(safe-area-inset-right, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  font-variant-numeric: tabular-nums;
+}
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior-y: none; }
+/* Su touch: niente zoom col doppio tocco e bersagli di almeno 44px. */
+button, label, input { touch-action: manipulation; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-height: 44px; }
+:focus-visible { outline: 2px solid var(--fire); outline-offset: 2px; }
+
+.bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding-block: 18px 0;
+  font: 500 13px var(--head); letter-spacing: .16em; text-transform: uppercase; color: var(--mu); }
+.link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; letter-spacing: inherit; text-transform: inherit; }
+
+.team { display: flex; align-items: center; gap: 8px; color: var(--ink); letter-spacing: inherit; text-transform: inherit; font: inherit; }
+.mk { display: block; width: 44px; height: 32px; color: var(--fire); } /* largo: molte sagome sono con le ali aperte */
+.mk svg, .mark { display: block; width: 100%; height: 100%; }
+/* Sagoma colorata: la maschera ritaglia il colore corrente nella forma dell'animale. */
+.mark { background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+dialog h2 { font: 700 20px var(--head); letter-spacing: .08em; text-transform: uppercase; }
+
+main { flex: 1; }
+.ring { position: relative; width: min(210px, 58vw); aspect-ratio: 1; margin: 8px auto 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 14; }
+#arc-out { stroke: var(--fire); }
+#arc-in { stroke: var(--gr); }
+.ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring small { font: 500 12px var(--head); letter-spacing: .16em; text-transform: uppercase; color: var(--mu); }
+.ring b { font: 700 clamp(28px, 9vw, 36px)/1.1 var(--head); }
+
+.leg { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; font-size: 13px; color: var(--mu); }
+.leg b { color: var(--ink); font-weight: 600; }
+.leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.leg .in { background: var(--gr); } .leg .out { background: var(--fire); }
+
+.need { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; padding: 12px 14px;
+  border: 1.5px dashed var(--fire); border-radius: 10px; font-weight: 600; font-size: 14px; }
+.need b { font: 700 18px var(--head); color: var(--fire); white-space: nowrap; }
+
+.rows { list-style: none; padding: 6px 0 12px; }
+.r { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 11px 0;
+  border-bottom: 1px solid var(--p2); text-align: left; }
+.bd { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--head); }
+.bd.y { background: var(--gr); color: var(--ong); }
+.bd.n { border: 2px dashed var(--fire); color: var(--fire); }
+.bd.e { background: var(--p2); color: var(--gr); }
+.t { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.s { font-size: 12px; color: var(--mu); }
+.m { font: 500 17px var(--head); white-space: nowrap; }
+.empty { padding: 24px 0; color: var(--mu); text-align: center; }
+
+.acts { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--p);
+  padding-block: 10px max(16px, env(safe-area-inset-bottom, 0px)); }
+.acts button { padding: 15px 16px; font: 700 17px var(--head); letter-spacing: .1em; text-transform: uppercase; border-radius: 999px; }
+.acts .a { background: var(--p2); border: 1.5px solid var(--gr); }
+.acts .b { background: var(--fire); color: var(--on); }
+
+dialog { margin: auto auto 0; width: min(520px, 100%); max-width: 100%; max-height: 100dvh; overflow-y: auto; border: 0; border-radius: 20px 20px 0 0;
+  background: var(--p2); color: var(--ink); padding: 20px var(--gutter) max(20px, env(safe-area-inset-bottom, 0px)); }
+dialog::backdrop { background: #000a; }
+form { display: grid; gap: 14px; }
+label { display: grid; gap: 6px; font-size: 13px; color: var(--mu); }
+input:not([type=radio], [type=checkbox]) { font: inherit; font-size: 16px; color: var(--ink); background: var(--p);
+  border: 1.5px solid #ffffff22; border-radius: 10px; padding: 12px; width: 100%; }
+.hint { font-size: 13px; color: var(--mu); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--p); padding: 4px; border-radius: 999px; }
+.seg label { text-align: center; padding: 12px; border-radius: 999px; font: 700 15px var(--head); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mu); cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(:checked) { background: var(--fire); color: var(--on); }
+.seg label:has(:checked[value=in]) { background: var(--gr); color: var(--ong); }
+.seg label:has(:focus-visible) { outline: 2px solid var(--ink); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--ink); }
+.check input { width: 22px; height: 22px; accent-color: var(--gr); }
+form[data-type=in] .rc { display: none; }
+.btns { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+.btns button { padding: 12px 18px; border-radius: 999px; font-weight: 600; }
+.btns .primary { background: var(--fire); color: var(--on); }
+.btns .del { margin-right: auto; color: #ff7b6b; padding-left: 0; }
+
+/* Vista Reparto: una voce espandibile per squadriglia, in sola lettura. */
+dialog.full { inset: 0; margin: auto; height: 100dvh; border-radius: 0; background: var(--p); }
+.sqhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.sqs { list-style: none; padding: 0; }
+.sqs summary { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 12px 0;
+  border-bottom: 1px solid var(--p2); cursor: pointer; list-style: none; min-height: 44px; }
+.sqs summary::-webkit-details-marker { display: none; }
+.sqs summary .mk { width: 44px; height: 36px; color: var(--c); }
+.sqs summary b { font: 500 18px var(--head); }
+.sqn { font-weight: 600; display: grid; }
+.sqn small { font-weight: 400; font-size: 12px; color: var(--mu); }
+.sqs .r { grid-template-columns: 34px 1fr auto; padding-left: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring circle { transition: stroke-dasharray .4s ease-out; }
+}

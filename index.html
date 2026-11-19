@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cassa EG</title>
+<meta name="theme-color" content="#0c1d19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600&family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="team">
+    <span id="team-mark" class="mk"></span>
+    <span id="team-name"></span>
+  </div>
+  <button id="open-sq" class="link" hidden>Squadriglie</button>
+</header>
+
+<main>
+  <section class="ring" aria-label="Saldo in cassa">
+    <svg viewBox="0 0 210 210" aria-hidden="true">
+      <circle id="arc-out" cx="105" cy="105" r="86"/>
+      <circle id="arc-in" cx="105" cy="105" r="86"/>
+    </svg>
+    <div><small>In cassa</small><b id="balance"></b></div>
+  </section>
+  <p class="leg">
+    <span><i class="in"></i>Entrate <b id="t-in"></b></span>
+    <span><i class="out"></i>Uscite <b id="t-out"></b></span>
+  </p>
+  <p id="need" class="need" hidden><span id="need-label"></span><b id="need-sum"></b></p>
+  <ul id="list" class="rows"></ul>
+</main>
+
+<nav class="acts">
+  <button class="a" data-new="in">+ Entrata</button>
+  <button class="b" data-new="out">− Uscita</button>
+</nav>
+
+<dialog id="mv">
+  <form method="dialog" data-type="out">
+    <input type="hidden" name="id">
+    <div class="seg">
+      <label><input type="radio" name="type" value="in">Entrata</label>
+      <label><input type="radio" name="type" value="out" checked>Uscita</label>
+    </div>
+    <label>Importo (€)<input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" autocomplete="off" required placeholder="0,00"></label>
+    <label>Descrizione<input name="note" autocomplete="off" required maxlength="80" placeholder="Es. Saldo iniziale, Legna per il campo"></label>
+    <label>Data<input name="date" type="date" required></label>
+    <label class="rc check"><input type="checkbox" name="receipt">Scontrino consegnato</label>
+    <div class="btns">
+      <button type="button" class="del" id="del">Elimina</button>
+      <button type="button" value="cancel" id="cancel-mv">Annulla</button>
+      <button class="primary">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sq" class="full">
+  <div class="sqhead"><h2>Squadriglie</h2><button id="close-sq" class="link">Chiudi</button></div>
+  <p id="sq-msg" class="hint"></p>
+  <ul id="sq-list" class="sqs"></ul>
+  <button id="copy-backup" class="link">Copia il link di recupero del Reparto</button>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
