@@ -83,6 +83,10 @@ form { display: grid; gap: 14px; }
 label { display: grid; gap: 6px; font-size: 13px; color: var(--mu); }
 input:not([type=radio], [type=checkbox]), select { font: inherit; font-size: 16px; color: var(--ink); background: var(--p);
   border: 1.5px solid #ffffff22; border-radius: 10px; padding: 12px; width: 100%; }
+/* Sul telefono la tendina usa l'aspetto nativo (grigio) se non lo si toglie: stesso stile degli altri campi, con la freccia disegnata a mano. */
+select { -webkit-appearance: none; appearance: none; padding-right: 38px; min-height: 48px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mu) 50%), linear-gradient(135deg, var(--mu) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
 .hint { font-size: 13px; color: var(--mu); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--p); padding: 4px; border-radius: 999px; }
 .seg label { text-align: center; padding: 12px; border-radius: 999px; font: 700 15px var(--head); letter-spacing: .08em;
