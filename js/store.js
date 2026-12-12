@@ -1,5 +1,5 @@
 // Stato dell'app e persistenza, un archivio locale per ogni squadriglia (così cambiare squadriglia non mischia i dati).
-// Un movimento: { id, type: 'in'|'out', cents, note, date, receipt }.
+// Un movimento: { id, type: 'in'|'out', cents, note, date, receipt, op } (op = codice dell'operazione, vedi js/causali.js).
 // Ogni modifica passa da save(), che aggiorna lo schermo (subscribe). La sincronizzazione col cloud usa setSink() e replace().
 const TEAM_KEY = 'cassa-eg:team';
 const keyOf = (team) => `cassa-eg:v1:${team ?? '_'}`;
@@ -41,23 +41,23 @@ export function replace(data) {
   save();
 }
 
-// Il cloud (js/cloud.js) si registra come "sink": riceve ogni modifica locale. I dati che arrivano dal cloud
-// passano da replace() e non tornano indietro al sink.
-let sink = null;
-export const setSink = (s) => { sink = s; };
+// Cloud (js/cloud.js) e foglio (js/sheet.js) si registrano come "sink": ricevono ogni modifica locale.
+// I dati che arrivano dal cloud passano da replace() e non tornano indietro ai sink.
+const sinks = [];
+export const addSink = (s) => { sinks.push(s); };
 
 export function upsert(move) {
   const saved = move.id ? move : { ...move, id: crypto.randomUUID() };
   const i = state.moves.findIndex((m) => m.id === saved.id);
   if (i < 0) state.moves.push(saved);
   else state.moves[i] = saved;
-  sink?.set(saved);
+  sinks.forEach((s) => s.set(saved));
   save();
 }
 
 export function remove(id) {
   state.moves = state.moves.filter((m) => m.id !== id);
-  sink?.del(id);
+  sinks.forEach((s) => s.del(id));
   save();
 }
 

@@ -18,6 +18,7 @@
     <span id="team-name"></span>
   </div>
   <button id="open-sq" class="link" hidden>Squadriglie</button>
+  <button id="open-fg" class="link" hidden>Collega foglio</button>
 </header>
 
 <main>
@@ -49,12 +50,28 @@
       <label><input type="radio" name="type" value="out" checked>Uscita</label>
     </div>
     <label>Importo (€)<input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" autocomplete="off" required placeholder="0,00"></label>
-    <label>Descrizione<input name="note" autocomplete="off" required maxlength="80" placeholder="Es. Saldo iniziale, Legna per il campo"></label>
     <label>Data<input name="date" type="date" required></label>
+    <label>Operazione<select name="op" required></select></label>
+    <label>Descrizione<input name="note" autocomplete="off" required maxlength="80" placeholder="Es. Legna per il campo"></label>
     <label class="rc check"><input type="checkbox" name="receipt">Scontrino consegnato</label>
     <div class="btns">
       <button type="button" class="del" id="del">Elimina</button>
       <button type="button" value="cancel" id="cancel-mv">Annulla</button>
+      <button class="primary">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="fg">
+  <form method="dialog">
+    <h2>Foglio Google</h2>
+    <label>Indirizzo dello script (finisce con /exec)
+      <input name="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    </label>
+    <p class="hint" id="fg-msg"></p>
+    <div class="btns">
+      <button type="button" class="del" id="fg-off">Scollega</button>
+      <button type="button" id="fg-cancel">Annulla</button>
       <button class="primary">Salva</button>
     </div>
   </form>

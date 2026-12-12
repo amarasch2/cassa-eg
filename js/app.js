@@ -1,6 +1,8 @@
-import { getState, subscribe, upsert, remove, setTeam, setSink, replace, totals } from './store.js';
+import { getState, subscribe, upsert, remove, setTeam, addSink, replace, totals } from './store.js';
 import { eur, toCents, fromCents, shortDate, today, esc } from './format.js';
 import { TEAMS, markHtml } from './teams.js';
+import { CAUSALI, nameOf } from './causali.js';
+import { sheetSink, setSheetUrl, getSheetUrl, sheetStatus, flush } from './sheet.js';
 import { getLink, makeLink, squadSecrets, setSecrets } from './link.js';
 import { cloudEnabled, makeSink, startSync, fetchSecrets, watchTeams } from './cloud.js';
 
@@ -25,7 +27,7 @@ function rowHtml(m, tag = 'button') {
   const [cls, icon] = badge(m);
   const sign = m.type === 'in' ? '+' : '−';
   const inner = `<span class="bd ${cls}">${icon}</span>
-    <span><span class="t">${esc(m.note)}</span><br><span class="s">${shortDate(m.date)}</span></span>
+    <span><span class="t">${esc(m.note)}</span><br><span class="s">${shortDate(m.date)}${m.op ? ` · ${esc(nameOf(m.op))}` : ''}</span></span>
     <span class="m">${sign}${eur(m.cents).replace('−', '')}</span>`;
   return tag === 'button' ? `<li><button class="r" data-id="${m.id}">${inner}</button></li>` : `<div class="r">${inner}</div>`;
 }
@@ -41,6 +43,7 @@ function render() {
 
   applyTeam(s.team);
   $('#open-sq').hidden = !(cloudEnabled && s.team === 'reparto');
+  $('#open-fg').hidden = s.team !== 'reparto';
   $('#balance').textContent = eur(t.balance);
   $('#t-in').textContent = eur(t.income);
   $('#t-out').textContent = eur(t.spent);
@@ -56,7 +59,7 @@ function render() {
 
   $('#list').innerHTML = s.moves.length
     ? [...s.moves].sort(byPriority).map((m) => rowHtml(m)).join('')
-    : '<li class="empty">Nessun movimento. Se in cassa ci sono già dei soldi, registrali come prima entrata con la descrizione "Saldo iniziale".</li>';
+    : '<li class="empty">Nessun movimento. Se in cassa ci sono già dei soldi, registrali come entrata con l\'operazione "Saldo Iniziale".</li>';
 }
 
 // --- Dialog movimento ---
@@ -64,9 +67,22 @@ const mv = $('#mv');
 const mvForm = mv.querySelector('form');
 const field = (name) => mvForm.elements[name];
 
+const isReparto = () => getState().team === 'reparto';
+
+// L'operazione esiste solo per il Reparto (è quella del suo foglio). Cambia con il tipo: entrate 100-106, uscite 200-210.
+function fillOps(type, selected) {
+  field('op').closest('label').hidden = !isReparto();
+  field('op').required = isReparto();
+  if (!isReparto()) return;
+  field('op').innerHTML = '<option value="">Scegli l\'operazione</option>'
+    + CAUSALI[type].map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+  field('op').value = CAUSALI[type].some(([code]) => code === selected) ? selected : '';
+}
+
 function openMove(m = { type: 'out', date: today() }) {
   mvForm.reset();
   mvForm.dataset.type = m.type;
+  fillOps(m.type, m.op);
   field('id').value = m.id ?? '';
   field('type').value = m.type;
   field('amount').value = m.cents ? fromCents(m.cents) : '';
@@ -78,7 +94,9 @@ function openMove(m = { type: 'out', date: today() }) {
 }
 
 mvForm.addEventListener('change', (e) => {
-  if (e.target.name === 'type') mvForm.dataset.type = e.target.value;
+  if (e.target.name !== 'type') return;
+  mvForm.dataset.type = e.target.value;
+  fillOps(e.target.value);
 });
 
 // Importo: solo cifre e separatore decimale (il campo numerico lascia passare anche e, + e -).
@@ -94,6 +112,7 @@ mvForm.addEventListener('submit', (e) => {
   upsert({
     id: field('id').value || undefined,
     type, cents, note,
+    ...(isReparto() && { op: Number(field('op').value) }), // le squadriglie non hanno l'operazione (e Firebase rifiuta i campi undefined)
     date: field('date').value,
     receipt: type === 'out' && field('receipt').checked,
   });
@@ -113,7 +132,7 @@ async function startCloud() {
   if (!cloudEnabled) return;
   if (link?.team === 'reparto') setSecrets({ reparto: link.secret }); // telefono nuovo aperto dal link di recupero
   const me = link ?? { team: 'reparto', secret: squadSecrets(['reparto']).reparto };
-  setSink(makeSink(me.secret)); // subito: le modifiche fatte mentre l'SDK si carica non vanno perse
+  addSink(makeSink(me.secret)); // subito: le modifiche fatte mentre l'SDK si carica non vanno perse
   try {
     if (me.team === 'reparto') {
       const secrets = await fetchSecrets(me.secret); // telefono nuovo: ritrova anche i link delle squadriglie
@@ -180,6 +199,32 @@ $('#copy-backup').onclick = async () => {
 $('#close-sq').onclick = () => sq.close();
 sq.addEventListener('close', () => stopWatching?.());
 
+// --- Reparto: collegamento al foglio Google ---
+const fg = $('#fg');
+const fgForm = fg.querySelector('form');
+
+function showSheetStatus() {
+  const { pending, error } = sheetStatus();
+  $('#open-fg').textContent = !getSheetUrl() ? 'Collega foglio' : error ? 'Foglio ⚠' : pending ? 'Foglio …' : 'Foglio ✓';
+  $('#fg-msg').textContent = !getSheetUrl() ? '' : error ? `Errore: ${error}` : pending ? 'Allineamento in corso…' : 'Collegato: foglio e app sono allineati.';
+}
+
+$('#open-fg').onclick = () => {
+  fgForm.elements.url.value = getSheetUrl() ?? '';
+  showSheetStatus();
+  fg.showModal();
+};
+fgForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const url = fgForm.elements.url.value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) return void ($('#fg-msg').textContent = 'L\'indirizzo deve iniziare con https://script.google.com e finire con /exec.');
+  setSheetUrl(url);
+  fg.close();
+});
+$('#fg-off').onclick = () => { setSheetUrl(null); fg.close(); };
+$('#fg-cancel').onclick = () => fg.close();
+window.addEventListener('sheet-status', showSheetStatus);
+
 // --- Avvio ---
 document.querySelectorAll('[data-new]').forEach((b) =>
   b.addEventListener('click', () => openMove({ type: b.dataset.new, date: today() })));
@@ -190,7 +235,10 @@ $('#list').addEventListener('click', (e) => {
 
 const wanted = link?.team ?? 'reparto';
 if (getState().team !== wanted) setTeam(wanted);
+if (wanted === 'reparto') addSink(sheetSink); // il foglio è solo del Reparto
 subscribe(render);
 render();
+showSheetStatus();
+flush();
 startCloud();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
