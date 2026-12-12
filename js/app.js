@@ -1,4 +1,4 @@
-import { getState, subscribe, upsert, remove, setTeam, addSink, replace, totals } from './store.js';
+import { getState, subscribe, upsert, remove, setTeam, addSink, replace, totals, hasProof } from './store.js';
 import { eur, toCents, fromCents, shortDate, today, esc } from './format.js';
 import { TEAMS, markHtml } from './teams.js';
 import { CAUSALI, nameOf } from './causali.js';
@@ -20,7 +20,7 @@ function applyTeam(id) {
   $('#team-name').textContent = t.name;
 }
 
-const badge = (m) => (m.type === 'in' ? ['e', '+'] : m.receipt ? ['y', '✓'] : ['n', '!']);
+const badge = (m) => (m.type === 'in' ? ['e', '+'] : hasProof(m) ? ['y', '✓'] : ['n', '!']);
 
 // tag 'button' = riga modificabile, 'div' = riga in sola lettura (vista Reparto).
 function rowHtml(m, tag = 'button') {
@@ -34,7 +34,7 @@ function rowHtml(m, tag = 'button') {
 
 // Prima gli scontrini mancanti, poi i più recenti.
 const byPriority = (a, b) =>
-  (a.type === 'out' && !a.receipt ? 0 : 1) - (b.type === 'out' && !b.receipt ? 0 : 1) || b.date.localeCompare(a.date);
+  (a.type === 'out' && !hasProof(a) ? 0 : 1) - (b.type === 'out' && !hasProof(b) ? 0 : 1) || b.date.localeCompare(a.date);
 
 function render() {
   const s = getState();
@@ -89,6 +89,7 @@ function openMove(m = { type: 'out', date: today() }) {
   field('note').value = m.note ?? '';
   field('date').value = m.date;
   field('receipt').checked = !!m.receipt;
+  field('autocert').checked = !!m.autocert;
   $('#del').hidden = !m.id;
   mv.showModal();
 }
@@ -115,6 +116,7 @@ mvForm.addEventListener('submit', (e) => {
     ...(isReparto() && { op: Number(field('op').value) }), // le squadriglie non hanno l'operazione (e Firebase rifiuta i campi undefined)
     date: field('date').value,
     receipt: type === 'out' && field('receipt').checked,
+    autocert: type === 'out' && field('autocert').checked,
   });
   mv.close();
 });
@@ -222,8 +224,7 @@ fgForm.addEventListener('submit', (e) => {
   fg.close();
 });
 $('#fg-off').onclick = () => { setSheetUrl(null); fg.close(); };
-$('#fg-cancel').onclick = () => fg.close();
-window.addEventListener('sheet-status', showSheetStatus);
+$('#fg-cancel').onclick = () => fg.close();window.addEventListener('sheet-status', showSheetStatus);
 
 // --- Avvio ---
 document.querySelectorAll('[data-new]').forEach((b) =>

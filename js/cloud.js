@@ -14,7 +14,8 @@ async function init() {
   const [{ initializeApp }, F] = await Promise.all(['app', 'firestore'].map((m) => import(`${CDN}firebase-${m}.js`)));
   const app = initializeApp(firebaseConfig);
   // La cache locale tiene le scritture in coda finché torna il segnale.
-  sdk = { F, db: F.initializeFirestore(app, { localCache: F.persistentLocalCache() }) };
+  // AutoDetectLongPolling: se un antivirus o un proxy trattiene il canale continuo (aggiornamenti in ritardo di minuti), passa al metodo alternativo.
+  sdk = { F, db: F.initializeFirestore(app, { localCache: F.persistentLocalCache(), experimentalAutoDetectLongPolling: true }) };
   return sdk;
 }
 

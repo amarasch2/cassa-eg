@@ -1,5 +1,5 @@
 // Stato dell'app e persistenza, un archivio locale per ogni squadriglia (così cambiare squadriglia non mischia i dati).
-// Un movimento: { id, type: 'in'|'out', cents, note, date, receipt, op } (op = codice dell'operazione, vedi js/causali.js).
+// Un movimento: { id, type: 'in'|'out', cents, note, date, receipt, autocert, op } (op = codice dell'operazione, vedi js/causali.js).
 // Ogni modifica passa da save(), che aggiorna lo schermo (subscribe). La sincronizzazione col cloud usa setSink() e replace().
 const TEAM_KEY = 'cassa-eg:team';
 const keyOf = (team) => `cassa-eg:v1:${team ?? '_'}`;
@@ -61,11 +61,14 @@ export function remove(id) {
   save();
 }
 
+// Un'uscita è "a posto" se ha lo scontrino consegnato o un'autocertificazione.
+export const hasProof = (m) => Boolean(m.receipt || m.autocert);
+
 export function totals({ moves }) {
   const sum = (type) => moves.filter((m) => m.type === type).reduce((a, m) => a + m.cents, 0);
   const income = sum('in');
   const spent = sum('out');
-  const missing = moves.filter((m) => m.type === 'out' && !m.receipt);
+  const missing = moves.filter((m) => m.type === 'out' && !hasProof(m));
   return {
     income, spent, missing,
     balance: income - spent,

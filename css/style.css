@@ -97,6 +97,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 38px; min-he
 .seg label:has(:focus-visible) { outline: 2px solid var(--ink); }
 .check { display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--ink); }
 .check input { width: 22px; height: 22px; accent-color: var(--gr); }
+.proofs { display: flex; flex-wrap: wrap; gap: 12px 22px; }
 form[data-type=in] .rc { display: none; }
 .btns { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
 .btns button { padding: 12px 18px; border-radius: 999px; font-weight: 600; }
