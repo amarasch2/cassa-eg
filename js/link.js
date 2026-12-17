@@ -1,15 +1,13 @@
 // Il link personale di una squadriglia è <indirizzo>?s=<squadriglia>.<segreto>. Il Reparto usa l'indirizzo semplice.
-// Il parametro resta nell'indirizzo, così "Aggiungi a Home" su iPhone conserva il link; in più lo salviamo sul telefono.
+// Conta solo l'indirizzo: niente copia sul telefono, altrimenti aprire il link di una squadriglia
+// trasformerebbe per sempre l'app del Reparto in quella squadriglia. Il manifest non ha start_url,
+// così l'app installata riparte dall'indirizzo completo con ?s=.
 import { TEAMS } from './teams.js';
 
-const KEY = 'cassa-eg:link';
+try { localStorage.removeItem('cassa-eg:link'); } catch { /* storage bloccato */ } // pulizia della vecchia versione
 
 export function getLink() {
-  let raw = new URLSearchParams(location.search).get('s');
-  try {
-    if (raw) localStorage.setItem(KEY, raw);
-    else raw = localStorage.getItem(KEY);
-  } catch { /* storage bloccato: vale solo il parametro nell'indirizzo */ }
+  const raw = new URLSearchParams(location.search).get('s');
   const [team, secret] = (raw ?? '').split('.');
   return secret && TEAMS.some((t) => t.id === team) ? { team, secret } : null;
 }
