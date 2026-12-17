@@ -235,7 +235,7 @@ $('#list').addEventListener('click', (e) => {
 });
 
 const wanted = link?.team ?? 'reparto';
-personalManifest(TEAMS.find((t) => t.id === wanted).name);
+personalManifest(TEAMS.find((t) => t.id === wanted));
 if (getState().team !== wanted) setTeam(wanted);
 if (wanted === 'reparto') addSink(sheetSink); // il foglio è solo del Reparto
 subscribe(render);
