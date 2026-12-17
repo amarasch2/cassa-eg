@@ -1,7 +1,6 @@
 // Il link personale di una squadriglia è <indirizzo>?s=<squadriglia>.<segreto>. Il Reparto usa l'indirizzo semplice.
 // Conta solo l'indirizzo: niente copia sul telefono, altrimenti aprire il link di una squadriglia
-// trasformerebbe per sempre l'app del Reparto in quella squadriglia. Il manifest non ha start_url,
-// così l'app installata riparte dall'indirizzo completo con ?s=.
+// trasformerebbe per sempre l'app del Reparto in quella squadriglia. L'app installata riparte con ?s= grazie a personalManifest().
 import { TEAMS } from './teams.js';
 
 try { localStorage.removeItem('cassa-eg:link'); } catch { /* storage bloccato */ } // pulizia della vecchia versione
@@ -31,4 +30,18 @@ export function squadSecrets(ids) {
   return secrets;
 }
 
-export const makeLink = (team, secret) => `${location.origin}${location.pathname}?s=${team}.${secret}`;
+// Manifest su misura per questo indirizzo: con un solo manifest condiviso Android scambia l'app dei Lupi per quella
+// del Reparto già installata, e l'app installata ripartirebbe senza ?s=. Qui start_url e id contengono il link completo.
+export async function personalManifest(name) {
+  const el = document.querySelector('link[rel=manifest]');
+  try {
+    const m = await (await fetch(el.href)).json();
+    const abs = (p) => new URL(p, el.href).href; // in un data: URL i percorsi relativi non valgono
+    const url = location.href.split('#')[0];
+    Object.assign(m, { name: `Cassa ${name}`, short_name: name, id: url, start_url: url, scope: abs('./') });
+    m.icons = m.icons.map((i) => ({ ...i, src: abs(i.src) }));
+    el.href = `data:application/manifest+json,${encodeURIComponent(JSON.stringify(m))}`;
+  } catch { /* offline: resta il manifest normale */ }
+}
+
+export const makeLink =(team, secret) => `${location.origin}${location.pathname}?s=${team}.${secret}`;

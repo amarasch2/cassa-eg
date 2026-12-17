@@ -3,7 +3,7 @@ import { eur, toCents, fromCents, shortDate, today, esc } from './format.js';
 import { TEAMS, markHtml } from './teams.js';
 import { CAUSALI, nameOf } from './causali.js';
 import { sheetSink, setSheetUrl, getSheetUrl, sheetStatus, flush } from './sheet.js';
-import { getLink, makeLink, squadSecrets, setSecrets } from './link.js';
+import { getLink, makeLink, squadSecrets, setSecrets, personalManifest } from './link.js';
 import { cloudEnabled, makeSink, startSync, fetchSecrets, watchTeams } from './cloud.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -235,6 +235,7 @@ $('#list').addEventListener('click', (e) => {
 });
 
 const wanted = link?.team ?? 'reparto';
+personalManifest(TEAMS.find((t) => t.id === wanted).name);
 if (getState().team !== wanted) setTeam(wanted);
 if (wanted === 'reparto') addSink(sheetSink); // il foglio è solo del Reparto
 subscribe(render);
